@@ -51,6 +51,7 @@
     <script src="<?php echo e(asset('assets/js/config.js')); ?>"></script>
 
     <?php echo $__env->yieldContent('styles'); ?>
+    <?php echo $__env->yieldPushContent('styles'); ?>
   </head>
 
   <body>

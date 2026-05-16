@@ -79,6 +79,9 @@ class Group extends Model
         return $this->belongsTo(User::class, 'teacher_id');
     }
 
+    /**
+     * ALL students — teacher-side, no pivot filter
+     */
     public function students(): BelongsToMany
     {
         return $this->belongsToMany(
@@ -87,6 +90,21 @@ class Group extends Model
             'group_id',
             'student_id'
         )->withTimestamps();
+    }
+
+    /**
+     * Students who joined via code (is_joined = 1)
+     */
+    public function joinedStudents(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            User::class,
+            'group_student',
+            'group_id',
+            'student_id'
+        )->withPivot('is_joined')
+         ->wherePivot('is_joined', 1)
+         ->withTimestamps();
     }
 
     public function projects(): HasMany
@@ -103,7 +121,8 @@ class Group extends Model
     public function addStudent(User $student): void
     {
         if (!$this->students()->where('users.id', $student->id)->exists()) {
-            $this->students()->attach($student->id);
+            // Teacher-added: is_joined=0 — student must still enter code
+            $this->students()->attach($student->id, ['is_joined' => 0]);
         }
     }
 
