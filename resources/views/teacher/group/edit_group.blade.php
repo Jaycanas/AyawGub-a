@@ -1,51 +1,8 @@
 @extends('layouts.app')
 
+
+<link rel="stylesheet" href="{{ asset('assets/css/pages/teacher-group-edit.css') }}">
 @section('content')
-<style>
-    .wrap { max-width: 900px; margin: auto; padding: 1.5rem; font-family: 'Sora', sans-serif; }
-
-    .card {
-        background: #fff;
-        border: 1px solid #e5e7eb;
-        border-radius: 14px;
-    }
-
-    .header {
-        padding: 1.25rem;
-        border-bottom: 1px solid #e5e7eb;
-        font-weight: 700;
-        font-size: 1.2rem;
-    }
-
-    .body { padding: 1.5rem; }
-
-    .field { margin-bottom: 1rem; }
-
-    label {
-        display: block;
-        font-size: 0.85rem;
-        font-weight: 600;
-        margin-bottom: 6px;
-    }
-
-    input, textarea, select {
-        width: 100%;
-        padding: 0.75rem;
-        border: 1px solid #d1d5db;
-        border-radius: 10px;
-    }
-
-    .btn {
-        padding: 0.75rem 1.2rem;
-        border-radius: 10px;
-        border: none;
-        cursor: pointer;
-        font-weight: 600;
-    }
-
-    .btn-primary { background: #4f46e5; color: white; }
-</style>
-
 <div class="wrap">
 
     <div class="card">

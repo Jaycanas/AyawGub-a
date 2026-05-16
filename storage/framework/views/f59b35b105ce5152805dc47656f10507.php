@@ -275,11 +275,11 @@
                 <tbody>
                     <?php $__currentLoopData = $gradedProjects; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $index => $project): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                     <?php
-                        $score      = $project->pivot->score;
-                        $maxScore   = $project->max_score;
-                        $feedback   = $project->pivot->feedback;
-                        $gradedAt   = $project->pivot->graded_at;
-                        $pct        = $maxScore > 0 ? round(($score / $maxScore) * 100) : 0;
+                        $score      = $project->pivot->score ?? 0;
+                        $maxScore   = $project->max_score ?? 100;
+                        $feedback   = $project->pivot->feedback ?? null;
+                        $gradedAt   = $project->pivot->graded_at ?? null;
+                        $pct        = ($maxScore > 0 && $score !== null) ? round(($score / $maxScore) * 100) : 0;
 
                         if ($pct >= 75) $pillClass = '';
                         elseif ($pct >= 50) $pillClass = 'mid';
