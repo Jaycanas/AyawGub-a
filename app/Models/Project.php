@@ -31,6 +31,7 @@ class Project extends Model
         'instruction_file',
         'instruction_file_name',
         'instruction_file_uploaded_at',
+        'instruction_link',
         'group_id',
         'teacher_id',
         'start_date',

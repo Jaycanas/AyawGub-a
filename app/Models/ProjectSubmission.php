@@ -31,6 +31,7 @@ class ProjectSubmission extends Model
         'submitted_at',
 
         'graded_at',
+        'task_score',
     ];
 
     protected $casts = [

@@ -194,24 +194,47 @@ textarea {
                     >{{ old('description') }}</textarea>
                 </div>
 
-                {{-- INSTRUCTION FILE --}}
+                {{-- INSTRUCTION FILE / LINK --}}
                 <div class="field">
 
-                    <label>Instruction File</label>
+                    <label>Instruction File <span style="color:#9ca3af;font-weight:400;">(optional)</span></label>
 
-                    <div class="file-box">
-
-                        <input
-                            type="file"
-                            name="instruction_file"
-                        >
-
-                        <div class="file-help">
-                            Upload PDF, DOCX, PPT, ZIP, Images or any project instructions.
-                            Maximum file size: 20MB
-                        </div>
-
+                    {{-- TAB SWITCHER --}}
+                    <div style="display:flex;gap:0;margin-bottom:.75rem;border:1px solid #e5e7eb;border-radius:10px;overflow:hidden;width:fit-content;">
+                        <button type="button" id="tab-file-create"
+                                onclick="switchTab('create','file')"
+                                style="padding:.5rem 1.1rem;font-size:.82rem;font-weight:600;border:none;cursor:pointer;background:#4f46e5;color:white;">
+                            📎 Upload File
+                        </button>
+                        <button type="button" id="tab-link-create"
+                                onclick="switchTab('create','link')"
+                                style="padding:.5rem 1.1rem;font-size:.82rem;font-weight:600;border:none;cursor:pointer;background:white;color:#6b7280;">
+                            🔗 Paste Link
+                        </button>
                     </div>
+
+                    {{-- FILE UPLOAD --}}
+                    <div id="panel-file-create">
+                        <div class="file-box">
+                            <input type="file" name="instruction_file">
+                            <div class="file-help">
+                                Upload PDF, DOCX, PPT, ZIP, Images or any project instructions. Maximum file size: 20MB
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- LINK INPUT --}}
+                    <div id="panel-link-create" style="display:none;">
+                        <input type="url"
+                               name="instruction_link"
+                               placeholder="https://drive.google.com/... or any URL"
+                               value="{{ old('instruction_link') }}"
+                               style="width:100%;padding:.75rem 1rem;border:1.5px solid #e5e7eb;border-radius:10px;font-size:.9rem;box-sizing:border-box;">
+                        <div class="file-help" style="margin-top:6px;">
+                            Paste a Google Drive, Dropbox, OneDrive link, or any URL.
+                        </div>
+                    </div>
+
                 </div>
 
                 {{-- MAX SCORE --}}
@@ -357,11 +380,20 @@ textarea {
 
                             <div class="field">
                                 <label>Task Due Date</label>
+                                <input type="datetime-local" name="tasks[0][due_date]">
+                            </div>
 
-                                <input
-                                    type="datetime-local"
-                                    name="tasks[0][due_date]"
-                                >
+                            <div class="field">
+                                <label>Max Points
+                                    <span style="color:#9ca3af;font-weight:400;">(default: 100)</span>
+                                </label>
+                                <input type="number"
+                                       name="tasks[0][max_points]"
+                                       min="1"
+                                       max="10000"
+                                       placeholder="100"
+                                       value="{{ old('tasks.0.max_points', 100) }}"
+                                       style="width:100%;">
                             </div>
 
                         </div>
@@ -440,6 +472,17 @@ document.getElementById('add-task-btn').addEventListener('click', function () {
                 >
             </div>
 
+            <div class="field">
+                <label>Max Points <span style="color:#9ca3af;font-weight:400;">(default: 100)</span></label>
+                <input type="number"
+                       name="tasks[${taskIndex}][max_points]"
+                       min="1"
+                       max="10000"
+                       placeholder="100"
+                       value="100"
+                       style="width:100%;">
+            </div>
+
         </div>
     `;
 
@@ -449,4 +492,29 @@ document.getElementById('add-task-btn').addEventListener('click', function () {
 });
 </script>
 
+
+<script>
+function switchTab(form, tab) {
+    var filePanel  = document.getElementById('panel-file-' + form);
+    var linkPanel  = document.getElementById('panel-link-' + form);
+    var fileBtn    = document.getElementById('tab-file-' + form);
+    var linkBtn    = document.getElementById('tab-link-' + form);
+
+    if (tab === 'file') {
+        filePanel.style.display = 'block';
+        linkPanel.style.display = 'none';
+        fileBtn.style.background = '#4f46e5';
+        fileBtn.style.color      = 'white';
+        linkBtn.style.background = 'white';
+        linkBtn.style.color      = '#6b7280';
+    } else {
+        filePanel.style.display = 'none';
+        linkPanel.style.display = 'block';
+        linkBtn.style.background = '#4f46e5';
+        linkBtn.style.color      = 'white';
+        fileBtn.style.background = 'white';
+        fileBtn.style.color      = '#6b7280';
+    }
+}
+</script>
 @endsection

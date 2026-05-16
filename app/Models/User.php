@@ -25,6 +25,7 @@ class User extends Authenticatable
         'status',
         'student_id',
         'department',
+        'teacher_code',
     ];
 
     /**
@@ -67,10 +68,33 @@ class User extends Authenticatable
     /**
      * Get all groups this student belongs to
      */
+    /**
+     * ALL groups this user belongs to (teacher-side use, no pivot filter)
+     */
     public function studentGroups(): BelongsToMany
     {
-        return $this->belongsToMany(Group::class, 'group_student', 'student_id', 'group_id')
-                    ->withTimestamps();
+        return $this->belongsToMany(
+            Group::class,
+            'group_student',
+            'student_id',
+            'group_id'
+        )->withTimestamps();
+    }
+
+    /**
+     * Groups the student has actively joined via code (is_joined = 1)
+     * Used ONLY on student-facing dashboard and views
+     */
+    public function joinedGroups(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            Group::class,
+            'group_student',
+            'student_id',
+            'group_id'
+        )->withPivot('is_joined')
+         ->wherePivot('is_joined', 1)
+         ->withTimestamps();
     }
 
     /**
@@ -89,6 +113,59 @@ class User extends Authenticatable
     public function submissions(): HasMany
     {
         return $this->hasMany(ProjectSubmission::class, 'student_id');
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | BOOT — auto-generate teacher_code for new teachers
+    |--------------------------------------------------------------------------
+    */
+    protected static function booted(): void
+    {
+        static::creating(function (User $user) {
+            if ($user->role === 'teacher' && empty($user->teacher_code)) {
+                $user->teacher_code = self::generateTeacherCode();
+            }
+        });
+    }
+
+    public static function generateTeacherCode(): string
+    {
+        do {
+            $code = strtoupper(\Illuminate\Support\Str::random(6));
+        } while (self::where('teacher_code', $code)->exists());
+
+        return $code;
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | TEACHER — students who entered this teacher's code
+    |--------------------------------------------------------------------------
+    */
+    public function myStudents(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            User::class,
+            'teacher_student',
+            'teacher_id',
+            'student_id'
+        )->withTimestamps();
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | STUDENT — teachers this student has registered under
+    |--------------------------------------------------------------------------
+    */
+    public function myTeachers(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            User::class,
+            'teacher_student',
+            'student_id',
+            'teacher_id'
+        )->withTimestamps();
     }
 
     /**

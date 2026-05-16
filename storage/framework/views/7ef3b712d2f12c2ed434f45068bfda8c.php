@@ -393,7 +393,7 @@
                     <label>Add Students <span style="color:#9ca3af;font-weight:400;">(optional — you can add later)</span></label>
 
                     <?php
-                        $allStudents = \App\Models\User::where('role', 'student')->orderBy('name')->get();
+                        $allStudents = auth()->user()->myStudents()->orderBy('name')->get();
                     ?>
 
                     <?php if($allStudents->isEmpty()): ?>
@@ -508,5 +508,4 @@
 })();
 </script>
 <?php $__env->stopSection(); ?>
-
 <?php echo $__env->make('layouts.app', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\wamp64\www\BROKEN_SYSTEM\resources\views/teacher/group/index_group.blade.php ENDPATH**/ ?>

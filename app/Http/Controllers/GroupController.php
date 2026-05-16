@@ -34,8 +34,8 @@ class GroupController extends Controller
      */
     public function create(): View
     {
-        $students = User::where('role', 'student')
-            ->where('status', 'active')
+        // Only show students who entered this teacher's code
+        $students = auth()->user()->myStudents()
             ->orderBy('name')
             ->get();
 
@@ -68,7 +68,9 @@ class GroupController extends Controller
             ]);
 
             if (!empty($validated['students'])) {
-                $group->students()->attach($validated['students']);
+                // Teacher manually adds students - is_joined=0 until student enters code
+                $ids = collect($validated['students'])->mapWithKeys(fn($id) => [$id => ['is_joined' => 0]])->all();
+                $group->students()->attach($ids);
             }
 
             return redirect()
@@ -97,8 +99,9 @@ class GroupController extends Controller
 
         $students = $group->students()->orderBy('name')->paginate(10);
 
-        $availableStudents = User::where('role', 'student')
-            ->whereNotIn('id', $group->students->pluck('id'))
+        // Only show teacher's registered students not already in this group
+        $availableStudents = auth()->user()->myStudents()
+            ->whereNotIn('users.id', $group->students->pluck('id'))
             ->orderBy('name')
             ->get();
 
@@ -117,8 +120,8 @@ class GroupController extends Controller
             abort(403, 'Unauthorized');
         }
 
-        $students = User::where('role', 'student')
-            ->where('status', 'active')
+        // Only show students who entered this teacher's code
+        $students = auth()->user()->myStudents()
             ->orderBy('name')
             ->get();
 
@@ -181,7 +184,7 @@ class GroupController extends Controller
 
         $request->validate(['student_id' => 'required|exists:users,id']);
 
-        $group->students()->syncWithoutDetaching([$request->student_id]);
+        $group->students()->syncWithoutDetaching([$request->student_id => ['is_joined' => 0]]);
 
         return back()->with('success', 'Student added successfully!');
     }

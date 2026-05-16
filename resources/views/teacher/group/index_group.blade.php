@@ -398,7 +398,7 @@
                     <label>Add Students <span style="color:#9ca3af;font-weight:400;">(optional — you can add later)</span></label>
 
                     @php
-                        $allStudents = \App\Models\User::where('role', 'student')->orderBy('name')->get();
+                        $allStudents = auth()->user()->myStudents()->orderBy('name')->get();
                     @endphp
 
                     @if($allStudents->isEmpty())

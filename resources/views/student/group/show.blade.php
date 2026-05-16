@@ -1,299 +1,479 @@
 @extends('layouts.app')
 
 @section('content')
+
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&display=swap');
 
-.group-wrap {
+.page {
     font-family: 'Sora', sans-serif;
     max-width: 900px;
-    margin: 0 auto;
-    padding: 1.5rem;
+    margin: auto;
+    padding: 2rem;
 }
-
-.page-back {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    color: #6b7280;
-    text-decoration: none;
-    font-size: 0.85rem;
-    margin-bottom: 1.25rem;
-}
-.page-back:hover { color: #374151; }
 
 .card {
-    background: #fff;
+    background: white;
+    border-radius: 18px;
     border: 1px solid #e5e7eb;
-    border-radius: 14px;
-    margin-bottom: 1.5rem;
-    overflow: hidden;
+    padding: 1.5rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
 }
 
-.card-header {
-    padding: 1.1rem 1.5rem;
-    border-bottom: 1px solid #e5e7eb;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
-.card-title {
+.title {
+    font-size: 2rem;
     font-weight: 700;
-    font-size: 1rem;
-    color: #111827;
-}
-
-.card-body { padding: 1.5rem; }
-
-.group-hero {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    margin-bottom: 1.25rem;
-}
-
-.group-avatar {
-    width: 60px;
-    height: 60px;
-    border-radius: 14px;
-    background: linear-gradient(135deg, #6366f1, #8b5cf6);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.6rem;
-    flex-shrink: 0;
-}
-
-.group-name {
-    font-size: 1.4rem;
-    font-weight: 700;
-    color: #111827;
-}
-
-.group-meta {
-    font-size: 0.82rem;
-    color: #6b7280;
-    margin-top: 2px;
-}
-
-.info-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1rem;
-}
-
-.info-item {
-    background: #f9fafb;
-    border: 1px solid #e5e7eb;
-    border-radius: 10px;
-    padding: 1rem;
-}
-
-.info-label {
-    font-size: 0.73rem;
-    color: #9ca3af;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     margin-bottom: 4px;
 }
 
-.info-value {
-    font-size: 1rem;
-    font-weight: 700;
-    color: #111827;
+.meta {
+    color: #6b7280;
+    margin-bottom: 2rem;
 }
 
-.student-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 1rem;
+.section {
+    margin-bottom: 1.5rem;
 }
 
-.student-card {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.85rem 1rem;
+.section-title {
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: #374151;
+}
+
+.box {
+    border: 1px solid #d1d5db;
+    border-radius: 12px;
+    padding: 1rem;
     background: #f9fafb;
-    border: 1px solid #e5e7eb;
-    border-radius: 10px;
 }
 
-.student-avatar {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #dbeafe, #bfdbfe);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 700;
-    color: #1d4ed8;
-    font-size: 0.9rem;
-    flex-shrink: 0;
-}
-
-.student-name {
-    font-weight: 600;
-    font-size: 0.875rem;
-    color: #111827;
-}
-
-.student-email {
-    font-size: 0.72rem;
-    color: #9ca3af;
-}
-
-.you-badge {
+.btn {
     display: inline-block;
-    background: #dcfce7;
-    color: #166534;
-    padding: 0.15rem 0.5rem;
-    border-radius: 100px;
-    font-size: 0.65rem;
-    font-weight: 700;
-    margin-left: 4px;
+    padding: 0.8rem 1.2rem;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: .2s;
 }
 
-.proj-row {
+.btn-primary {
+    background: #4f46e5;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #4338ca;
+}
+
+.btn-download {
+    background: #111827;
+    color: white;
+}
+
+.actions {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0.9rem 0;
-    border-bottom: 1px solid #f3f4f6;
-}
-.proj-row:last-child { border-bottom: none; }
-
-.proj-title {
-    font-weight: 600;
-    font-size: 0.9rem;
-    color: #111827;
+    gap: 10px;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
 }
 
-.proj-due {
-    font-size: 0.75rem;
-    color: #9ca3af;
-    margin-top: 2px;
+/* TASKS */
+.tasks-wrap{
+    display:flex;
+    flex-direction:column;
+    gap:1rem;
 }
 
-.status-pill {
-    padding: 0.3rem 0.8rem;
-    border-radius: 100px;
-    font-size: 0.72rem;
-    font-weight: 600;
+.task-card{
+    background:#fff;
+    border:1px solid #e5e7eb;
+    border-radius:14px;
+    padding:1rem;
+    transition:.2s;
 }
 
-.status-pill.graded { background: #dcfce7; color: #166534; }
-.status-pill.submitted { background: #ede9fe; color: #5b21b6; }
-.status-pill.assigned { background: #fef3c7; color: #92400e; }
+.task-card:hover{
+    border-color:#c7d2fe;
+    box-shadow:0 4px 12px rgba(79,70,229,.08);
+}
 
-.empty-state {
-    padding: 2rem;
-    text-align: center;
-    color: #9ca3af;
-    font-size: 0.875rem;
+.task-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:1rem;
+    margin-bottom:.7rem;
+}
+
+.task-title{
+    font-weight:700;
+    color:#111827;
+    font-size:1rem;
+}
+
+.task-desc{
+    color:#4b5563;
+    line-height:1.6;
+    margin-top:8px;
+}
+
+.task-meta{
+    display:flex;
+    gap:1rem;
+    flex-wrap:wrap;
+    margin-top:1rem;
+}
+
+.meta-pill{
+    background:#eef2ff;
+    color:#4338ca;
+    padding:.4rem .8rem;
+    border-radius:999px;
+    font-size:.75rem;
+    font-weight:600;
+}
+
+.status-pill{
+    padding:.4rem .8rem;
+    border-radius:999px;
+    font-size:.75rem;
+    font-weight:700;
+}
+
+.status-pending{
+    background:#fef3c7;
+    color:#92400e;
+}
+
+.status-completed{
+    background:#dcfce7;
+    color:#166534;
+}
+
+.empty-task{
+    text-align:center;
+    color:#9ca3af;
+    padding:2rem;
+    border:1px dashed #d1d5db;
+    border-radius:12px;
+}
+
+.task-actions{
+    margin-top:1rem;
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.task-btn-closed{
+    display:inline-block;
+    padding:0.8rem 1.2rem;
+    border-radius:10px;
+    font-weight:600;
+    border:none;
+    background:#dcfce7;
+    color:#166534;
+    cursor:not-allowed;
 }
 </style>
 
-<div class="group-wrap">
+<div class="page">
 
-    <a href="{{ route('student.dashboard') }}" class="page-back">← Back to Dashboard</a>
+    <a href="{{ route('student.projects.index') }}"
+       style="display:inline-block;margin-bottom:1rem;color:#374151;text-decoration:none;">
+        ← Back
+    </a>
 
-    {{-- Group Hero --}}
     <div class="card">
-        <div class="card-body">
-            <div class="group-hero">
-                <div class="group-avatar">👥</div>
-                <div>
-                    <div class="group-name">{{ $group->name }}</div>
-                    <div class="group-meta">Teacher: {{ $group->teacher->name ?? '—' }}</div>
-                </div>
+
+        <!-- TITLE -->
+        <div class="title">
+            {{ $project->title }}
+        </div>
+
+        <!-- META -->
+        <div class="meta">
+            Teacher:
+            {{ $project->teacher->name ?? 'Teacher' }}
+
+            ·
+
+            Due:
+            {{ \Carbon\Carbon::parse($project->due_date)->format('M d, Y') }}
+        </div>
+
+        <!-- DESCRIPTION -->
+        <div class="section">
+
+            <div class="section-title">
+                📌 Project Description
             </div>
 
-            @if($group->description)
-            <p style="color:#6b7280; font-size:0.875rem; margin-bottom:1.25rem;">{{ $group->description }}</p>
-            @endif
-
-            <div class="info-grid">
-                <div class="info-item">
-                    <div class="info-label">Members</div>
-                    <div class="info-value">{{ $group->students->count() }}</div>
-                </div>
-                <div class="info-item">
-                    <div class="info-label">Projects</div>
-                    <div class="info-value">{{ $group->projects->count() }}</div>
-                </div>
-                <div class="info-item">
-                    <div class="info-label">Status</div>
-                    <div class="info-value" style="color:#16a34a;">{{ ucfirst($group->status ?? 'Active') }}</div>
-                </div>
+            <div class="box">
+                {{ $project->description }}
             </div>
-        </div>
-    </div>
 
-    {{-- Group Members --}}
-    <div class="card">
-        <div class="card-header">
-            <div class="card-title">👤 Group Members</div>
         </div>
-        <div class="card-body">
-            @if($group->students->isEmpty())
-                <div class="empty-state">No members in this group yet.</div>
-            @else
-            <div class="student-grid">
-                @foreach($group->students as $member)
-                <div class="student-card">
-                    <div class="student-avatar">{{ strtoupper(substr($member->name, 0, 1)) }}</div>
-                    <div>
-                        <div class="student-name">
-                            {{ $member->name }}
-                            @if($member->id === auth()->id())
-                                <span class="you-badge">You</span>
-                            @endif
+
+        <!-- REQUIREMENTS -->
+        <div class="section">
+
+            <div class="section-title">
+                📝 Instructions
+            </div>
+
+            <div class="box">
+
+                @if($project->requirements)
+                    <div style="margin-bottom:1rem;">{{ $project->requirements }}</div>
+                @else
+                    <div style="margin-bottom:{{ $project->instruction_file ? '1rem' : '0' }};color:#6b7280;">
+                        Follow teacher instructions carefully.
+                    </div>
+                @endif
+
+                @if($project->instruction_file)
+                    <div style="display:flex;align-items:center;justify-content:space-between;
+                                flex-wrap:wrap;gap:.75rem;padding:1rem;
+                                background:#f5f3ff;border:1px solid #c7d2fe;
+                                border-radius:10px;margin-top:.5rem;">
+                        <div>
+                            <div style="font-weight:700;color:#4338ca;margin-bottom:3px;">
+                                📎 {{ $project->instruction_file_name ?? basename($project->instruction_file) }}
+                            </div>
+                            <div style="font-size:.75rem;color:#6b7280;">
+                                @if($project->instruction_file_uploaded_at)
+                                    Uploaded {{ \Carbon\Carbon::parse($project->instruction_file_uploaded_at)->format('M d, Y') }}
+                                @else
+                                    Uploaded by teacher
+                                @endif
+                            </div>
                         </div>
-                        <div class="student-email">{{ $member->email }}</div>
+                        <div style="display:flex;gap:8px;">
+                            <a href="{{ asset('storage/' . $project->instruction_file) }}"
+                               target="_blank"
+                               style="padding:.5rem 1rem;background:#eef2ff;color:#4338ca;
+                                      border:1px solid #c7d2fe;border-radius:8px;
+                                      text-decoration:none;font-size:.82rem;font-weight:600;">
+                                👁 View
+                            </a>
+                            <a href="{{ asset('storage/' . $project->instruction_file) }}"
+                               download="{{ $project->instruction_file_name ?? basename($project->instruction_file) }}"
+                               style="padding:.5rem 1rem;background:#4f46e5;color:white;
+                                      border-radius:8px;text-decoration:none;
+                                      font-size:.82rem;font-weight:600;">
+                                ⬇ Download
+                            </a>
+                        </div>
                     </div>
-                </div>
-                @endforeach
-            </div>
-            @endif
-        </div>
-    </div>
+                @endif
 
-    {{-- Group Projects --}}
-    <div class="card">
-        <div class="card-header">
-            <div class="card-title">📂 Group Projects</div>
+            </div>
+
         </div>
-        <div class="card-body" style="padding:0 1.5rem;">
-            @if($group->projects->isEmpty())
-                <div class="empty-state">No projects assigned to this group yet.</div>
-            @else
-                @foreach($group->projects as $project)
-                @php
-                    $myAssignment = auth()->user()->assignedProjects()
-                        ->where('projects.id', $project->id)->first();
-                    $status = $myAssignment?->pivot?->assignment_status ?? 'assigned';
-                @endphp
-                <div class="proj-row">
-                    <div>
-                        <div class="proj-title">{{ $project->title }}</div>
-                        <div class="proj-due">Due: {{ \Carbon\Carbon::parse($project->due_date)->format('M d, Y') }}</div>
-                    </div>
-                    <div style="display:flex; align-items:center; gap:0.75rem;">
-                        <span class="status-pill {{ $status }}">{{ ucfirst($status) }}</span>
-                        <a href="{{ route('student.projects.show', $project->id) }}"
-                           style="font-size:0.8rem; color:#6366f1; text-decoration:none; font-weight:600;">
-                            View →
-                        </a>
-                    </div>
+
+        <!-- PROJECT TASKS -->
+        <div class="section">
+
+            <div class="section-title">
+                📋 Assigned Tasks
+            </div>
+
+            @if($project->tasks && $project->tasks->count())
+
+                <div class="tasks-wrap">
+
+                    @foreach($project->tasks as $task)
+
+                        @php
+
+                            /*
+                            |--------------------------------------------------------------------------
+                            | CHECK STUDENT SUBMISSION
+                            |--------------------------------------------------------------------------
+                            */
+
+                            $taskSubmission = \App\Models\ProjectSubmission::where([
+                                'project_id' => $project->id,
+                                'task_id'    => $task->id,
+                                'student_id' => auth()->id(),
+                            ])->whereIn('status', [
+                                'submitted',
+                                'reviewed',
+                                'graded'
+                            ])->first();
+
+                            $isCompleted = $taskSubmission ? true : false;
+
+                        @endphp
+
+                        <div class="task-card">
+
+                            <div class="task-top">
+
+                                <div>
+
+                                    <div class="task-title">
+                                        {{ $task->title }}
+                                    </div>
+
+                                    @if($task->description)
+
+                                        <div class="task-desc">
+                                            {{ $task->description }}
+                                        </div>
+
+                                    @endif
+
+                                </div>
+
+                                <div>
+
+                                    <span class="status-pill
+                                        {{ $isCompleted
+                                            ? 'status-completed'
+                                            : 'status-pending'
+                                        }}">
+
+                                        {{ $isCompleted ? 'Completed' : 'Pending' }}
+
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                            <!-- TASK META -->
+                            <div class="task-meta">
+
+                                @if($task->due_date)
+
+                                    <div class="meta-pill">
+                                        ⏰ Due:
+                                        {{ \Carbon\Carbon::parse($task->due_date)->format('M d, Y h:i A') }}
+                                    </div>
+
+                                @endif
+
+                                @if($taskSubmission && $taskSubmission->submitted_at)
+
+                                    <div class="meta-pill"
+                                         style="background:#dcfce7;color:#166534;">
+
+                                        ✅ Submitted:
+                                        {{ $taskSubmission->submitted_at->format('M d, Y h:i A') }}
+
+                                    </div>
+
+                                @endif
+
+                            </div>
+
+                            <!-- TASK ACTION -->
+                            <div class="task-actions">
+
+                                @if($taskSubmission)
+
+                                    <button
+                                        class="task-btn-closed"
+                                        disabled>
+
+                                        ✅ Task Closed
+
+                                    </button>
+
+                                @else
+
+                                    <a
+                                        href="{{ route('student.projects.submit', [$project->id, 'task' => $task->id]) }}"
+                                        class="btn btn-primary"
+                                    >
+                                        📤 Submit Task
+                                    </a>
+
+                                @endif
+
+                            </div>
+
+                        </div>
+
+                    @endforeach
+
                 </div>
-                @endforeach
+
+            @else
+
+                <div class="empty-task">
+                    No tasks assigned yet.
+                </div>
+
             @endif
+
         </div>
+
+        <!-- ATTACHED FILE -->
+        @if($project->instruction_file)
+
+        <div class="section">
+
+            <div class="section-title">
+                📎 Instruction File from Teacher
+            </div>
+
+            <div class="box"
+                 style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+
+                <div>
+
+                    <div style="font-weight:600;color:#111827;margin-bottom:4px;">
+                        📄 {{ $project->instruction_file_name ?? basename($project->instruction_file) }}
+                    </div>
+
+                    <div style="font-size:.78rem;color:#6b7280;">
+
+                        @if($project->instruction_file_uploaded_at)
+
+                            Uploaded
+                            {{ \Carbon\Carbon::parse($project->instruction_file_uploaded_at)->format('M d, Y') }}
+
+                        @else
+
+                            Uploaded by teacher
+
+                        @endif
+
+                    </div>
+
+                </div>
+
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+
+                    <!-- VIEW -->
+                    <a href="{{ asset('storage/' . $project->instruction_file) }}"
+                       target="_blank"
+                       class="btn"
+                       style="background:#eef2ff;color:#4338ca;border:1px solid #c7d2fe;">
+                        👁 View
+                    </a>
+
+                    <!-- DOWNLOAD -->
+                    <a href="{{ asset('storage/' . $project->instruction_file) }}"
+                       download="{{ $project->instruction_file_name ?? basename($project->instruction_file) }}"
+                       class="btn btn-download">
+                        ⬇ Download
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        @endif
+
     </div>
 
 </div>
+
 @endsection

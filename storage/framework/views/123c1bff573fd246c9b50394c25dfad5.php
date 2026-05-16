@@ -789,7 +789,14 @@ body{
 
                 </div>
 
-                <div style="margin-bottom:1rem;">
+                <div style="margin-bottom:1rem;display:flex;gap:.75rem;flex-wrap:wrap;">
+                    <a href="<?php echo e(route('student.teacher.join')); ?>"
+                       style="display:inline-flex;align-items:center;gap:6px;
+                              padding:.65rem 1.1rem;background:#7c3aed;color:white;
+                              border-radius:10px;text-decoration:none;font-size:.82rem;
+                              font-weight:700;">
+                        🎓 Enter Teacher Code
+                    </a>
                     <a href="<?php echo e(route('student.groups.join')); ?>"
                        style="display:inline-flex;align-items:center;gap:6px;
                               padding:.65rem 1.1rem;background:#4f46e5;color:white;

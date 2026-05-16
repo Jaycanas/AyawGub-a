@@ -105,6 +105,13 @@ th{
         </div>
         <div class="header-actions">
             <span class="role-pill">🎓 Teacher</span>
+            <span style="background:#eef2ff;border:1px solid #c7d2fe;padding:.4rem .9rem;
+                         border-radius:999px;font-size:.75rem;font-weight:700;
+                         letter-spacing:.15em;color:#4f46e5;font-family:monospace;
+                         cursor:pointer;" onclick="copyTeacherCode()" title="Click to copy">
+                🔑 {{ Auth::user()->teacher_code ?? 'N/A' }}
+            </span>
+            <a href="{{ route('teacher.students.index') }}" class="btn-outline">🧑‍🎓 My Students</a>
             <a href="{{ route('teacher.groups.create') }}" class="btn-outline">＋ New Group</a>
             <a href="{{ route('teacher.projects.create') }}" class="btn-primary">＋ New Project</a>
         </div>
@@ -247,5 +254,14 @@ th{
     </div>
 
 </div>
+
+<script>
+function copyTeacherCode() {
+    const code = '{{ Auth::user()->teacher_code ?? "" }}';
+    navigator.clipboard.writeText(code).then(() => {
+        alert('Teacher code ' + code + ' copied!');
+    });
+}
+</script>
 
 @endsection

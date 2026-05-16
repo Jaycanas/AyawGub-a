@@ -63,21 +63,34 @@ class StudentGroupController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | CHECK IF ALREADY A MEMBER
+        | CHECK IF ALREADY JOINED VIA CODE (is_joined = 1)
         |--------------------------------------------------------------------------
         */
-        if ($group->hasStudent($student->id)) {
+        $alreadyJoined = $group->joinedStudents()
+            ->where('users.id', $student->id)
+            ->exists();
+
+        if ($alreadyJoined) {
             return back()
                 ->withInput()
-                ->withErrors(['join_code' => 'You are already a member of "' . $group->name . '".']);
+                ->withErrors(['join_code' => 'You have already joined "' . $group->name . '" with this code.']);
         }
 
         /*
         |--------------------------------------------------------------------------
-        | JOIN GROUP
+        | TEACHER-ADDED (is_joined=0) — just flip the flag
         |--------------------------------------------------------------------------
         */
-        $group->addStudent($student);
+        $teacherAdded = $group->students()
+            ->where('users.id', $student->id)
+            ->exists();
+
+        if ($teacherAdded) {
+            $group->students()->updateExistingPivot($student->id, ['is_joined' => 1]);
+        } else {
+            // Brand new — attach with is_joined=1
+            $group->students()->attach($student->id, ['is_joined' => 1]);
+        }
 
         /*
         |--------------------------------------------------------------------------
@@ -104,12 +117,15 @@ class StudentGroupController extends Controller
 
         $group->load(['teacher', 'students', 'projects']);
 
-        $isMember = $group->students()
+        // Must have joined via code (is_joined = 1)
+        $hasJoined = $group->joinedStudents()
             ->where('users.id', $student->id)
             ->exists();
 
-        if (!$isMember) {
-            abort(403, 'Unauthorized');
+        if (!$hasJoined) {
+            return redirect()
+                ->route('student.groups.join')
+                ->with('info', 'Please enter the join code to access this group.');
         }
 
         return view('student.group.show', compact('group'));

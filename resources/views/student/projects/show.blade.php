@@ -226,13 +226,61 @@
             <div class="box">
 
                 @if($project->requirements)
-
-                    {{ $project->requirements }}
-
+                    <div style="margin-bottom:1rem;">{{ $project->requirements }}</div>
                 @else
+                    <div style="margin-bottom:{{ $project->instruction_file ? '1rem' : '0' }};color:#6b7280;">
+                        Follow teacher instructions carefully.
+                    </div>
+                @endif
 
-                    Follow teacher instructions carefully.
-
+                @if($project->instruction_file || $project->instruction_link)
+                    <div style="display:flex;align-items:center;justify-content:space-between;
+                                flex-wrap:wrap;gap:.75rem;padding:1rem;
+                                background:#f5f3ff;border:1px solid #c7d2fe;
+                                border-radius:10px;margin-top:.5rem;">
+                        <div>
+                            <div style="font-weight:700;color:#4338ca;margin-bottom:3px;">
+                                @if($project->instruction_file)
+                                    📎 {{ $project->instruction_file_name ?? basename($project->instruction_file) }}
+                                @else
+                                    🔗 Instruction Link
+                                @endif
+                            </div>
+                            <div style="font-size:.75rem;color:#6b7280;">
+                                @if($project->instruction_file_uploaded_at)
+                                    Uploaded {{ \Carbon\Carbon::parse($project->instruction_file_uploaded_at)->format('M d, Y') }}
+                                @else
+                                    Uploaded by teacher
+                                @endif
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:8px;">
+                            @if($project->instruction_file)
+                                <a href="{{ asset('storage/' . $project->instruction_file) }}"
+                                   target="_blank"
+                                   style="padding:.5rem 1rem;background:#eef2ff;color:#4338ca;
+                                          border:1px solid #c7d2fe;border-radius:8px;
+                                          text-decoration:none;font-size:.82rem;font-weight:600;">
+                                    👁 View
+                                </a>
+                                <a href="{{ asset('storage/' . $project->instruction_file) }}"
+                                   download="{{ $project->instruction_file_name ?? basename($project->instruction_file) }}"
+                                   style="padding:.5rem 1rem;background:#4f46e5;color:white;
+                                          border-radius:8px;text-decoration:none;
+                                          font-size:.82rem;font-weight:600;">
+                                    ⬇ Download
+                                </a>
+                            @elseif($project->instruction_link)
+                                <a href="{{ $project->instruction_link }}"
+                                   target="_blank"
+                                   style="padding:.5rem 1rem;background:#4f46e5;color:white;
+                                          border-radius:8px;text-decoration:none;
+                                          font-size:.82rem;font-weight:600;">
+                                    🔗 Open Link
+                                </a>
+                            @endif
+                        </div>
+                    </div>
                 @endif
 
             </div>
@@ -378,65 +426,7 @@
 
         </div>
 
-        <!-- ATTACHED FILE -->
-        @if($project->instruction_file)
 
-        <div class="section">
-
-            <div class="section-title">
-                📎 Instruction File from Teacher
-            </div>
-
-            <div class="box"
-                 style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
-
-                <div>
-
-                    <div style="font-weight:600;color:#111827;margin-bottom:4px;">
-                        📄 {{ $project->instruction_file_name ?? basename($project->instruction_file) }}
-                    </div>
-
-                    <div style="font-size:.78rem;color:#6b7280;">
-
-                        @if($project->instruction_file_uploaded_at)
-
-                            Uploaded
-                            {{ \Carbon\Carbon::parse($project->instruction_file_uploaded_at)->format('M d, Y') }}
-
-                        @else
-
-                            Uploaded by teacher
-
-                        @endif
-
-                    </div>
-
-                </div>
-
-                <div style="display:flex;gap:8px;flex-wrap:wrap;">
-
-                    <!-- VIEW -->
-                    <a href="{{ asset('storage/' . $project->instruction_file) }}"
-                       target="_blank"
-                       class="btn"
-                       style="background:#eef2ff;color:#4338ca;border:1px solid #c7d2fe;">
-                        👁 View
-                    </a>
-
-                    <!-- DOWNLOAD -->
-                    <a href="{{ asset('storage/' . $project->instruction_file) }}"
-                       download="{{ $project->instruction_file_name ?? basename($project->instruction_file) }}"
-                       class="btn btn-download">
-                        ⬇ Download
-                    </a>
-
-                </div>
-
-            </div>
-
-        </div>
-
-        @endif
 
     </div>
 

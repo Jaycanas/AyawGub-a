@@ -14,6 +14,8 @@ use App\Http\Controllers\StudentProjectController;
 use App\Http\Controllers\StudentGroupController;
 use App\Http\Controllers\GradeController;
 use App\Http\Controllers\ProjectSubmissionController;
+use App\Http\Controllers\TeacherStudentController;
+use App\Http\Controllers\StudentTeacherController;
 
 /*
 |--------------------------------------------------------------------------
@@ -204,6 +206,17 @@ Route::prefix('teacher')
 
             /*
             |--------------------------------------------------------------------------
+            | MY STUDENTS (entered teacher code)
+            |--------------------------------------------------------------------------
+            */
+
+            Route::get(
+                'students',
+                [TeacherStudentController::class, 'index']
+            )->name('students.index');
+
+            /*
+            |--------------------------------------------------------------------------
             | PROJECT GRADES
             |--------------------------------------------------------------------------
             */
@@ -319,6 +332,22 @@ Route::prefix('student')
                 '/grades',
                 [StudentDashboardController::class, 'grades']
             )->name('grades');
+
+            /*
+            |--------------------------------------------------------------------------
+            | ENTER TEACHER CODE
+            |--------------------------------------------------------------------------
+            */
+
+            Route::get(
+                'teacher/join',
+                [StudentTeacherController::class, 'joinForm']
+            )->name('teacher.join');
+
+            Route::post(
+                'teacher/join',
+                [StudentTeacherController::class, 'join']
+            )->name('teacher.join.store');
 
             /*
             |--------------------------------------------------------------------------

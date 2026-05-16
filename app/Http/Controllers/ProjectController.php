@@ -99,7 +99,11 @@ class ProjectController extends Controller
 
             'tasks.*.description' => 'nullable|string',
 
-            'tasks.*.due_date' => 'nullable|date',
+            'tasks.*.due_date'     => 'nullable|date',
+            'tasks.*.max_points'  => 'nullable|integer|min:1|max:10000',
+
+            'instruction_file' => 'nullable|file|mimes:pdf,doc,docx,ppt,pptx,zip,png,jpg,jpeg|max:20480',
+            'instruction_link' => 'nullable|url|max:2048',
         ]);
 
         /*
@@ -124,6 +128,20 @@ class ProjectController extends Controller
         | CREATE PROJECT
         |--------------------------------------------------------------------------
         */
+        /*
+        |--------------------------------------------------------------------------
+        | HANDLE INSTRUCTION FILE UPLOAD
+        |--------------------------------------------------------------------------
+        */
+        $instructionFilePath = null;
+        $instructionFileName = null;
+
+        if ($request->hasFile('instruction_file')) {
+            $file = $request->file('instruction_file');
+            $instructionFilePath = $file->store('instruction_files', 'public');
+            $instructionFileName = $file->getClientOriginalName();
+        }
+
         $project = $teacher->projects()->create([
 
             'title' => $validated['title'],
@@ -138,14 +156,14 @@ class ProjectController extends Controller
 
             'due_date' => $validated['due_date'] ?? null,
 
-            /*
-            |--------------------------------------------------------------------------
-            | SAFE STATUS
-            |--------------------------------------------------------------------------
-            */
             'status' => 'pending',
 
             'max_score' => $validated['max_score'],
+
+            'instruction_file'             => $instructionFilePath,
+            'instruction_file_name'        => $instructionFileName,
+            'instruction_file_uploaded_at' => $instructionFilePath ? now() : null,
+            'instruction_link'             => !$instructionFilePath ? ($validated['instruction_link'] ?? null) : null,
         ]);
 
         /*
@@ -170,19 +188,12 @@ class ProjectController extends Controller
                 }
 
                 $project->tasks()->create([
-
-                    'title' => $taskData['title']
-                        ?? 'Untitled Task',
-
-                    'description' => $taskData['description']
-                        ?? null,
-
-                    'due_date' => $taskData['due_date']
-                        ?? null,
-
-                    'status' => 'pending',
-
-                    'score' => 0,
+                    'title'       => $taskData['title'] ?? 'Untitled Task',
+                    'description' => $taskData['description'] ?? null,
+                    'due_date'    => $taskData['due_date'] ?? null,
+                    'status'      => 'pending',
+                    'score'       => 0,
+                    'max_points'  => $taskData['max_points'] ?? 100,
                 ]);
             }
         }
@@ -359,7 +370,11 @@ class ProjectController extends Controller
 
             'tasks.*.description' => 'nullable|string',
 
-            'tasks.*.due_date' => 'nullable|date',
+            'tasks.*.due_date'     => 'nullable|date',
+            'tasks.*.max_points'  => 'nullable|integer|min:1|max:10000',
+
+            'instruction_file' => 'nullable|file|mimes:pdf,doc,docx,ppt,pptx,zip,png,jpg,jpeg|max:20480',
+            'instruction_link' => 'nullable|url|max:2048',
         ]);
 
         /*
@@ -405,6 +420,26 @@ class ProjectController extends Controller
 
         /*
         |--------------------------------------------------------------------------
+        | HANDLE INSTRUCTION FILE UPLOAD
+        |--------------------------------------------------------------------------
+        */
+        $instructionFilePath = $project->instruction_file;
+        $instructionFileName = $project->instruction_file_name;
+        $instructionUploadedAt = $project->instruction_file_uploaded_at;
+
+        if ($request->hasFile('instruction_file')) {
+            // Delete old file if exists
+            if ($project->instruction_file) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($project->instruction_file);
+            }
+            $file = $request->file('instruction_file');
+            $instructionFilePath = $file->store('instruction_files', 'public');
+            $instructionFileName = $file->getClientOriginalName();
+            $instructionUploadedAt = now();
+        }
+
+        /*
+        |--------------------------------------------------------------------------
         | UPDATE PROJECT
         |--------------------------------------------------------------------------
         */
@@ -427,6 +462,11 @@ class ProjectController extends Controller
             'status' => $status,
 
             'max_score' => $validated['max_score'],
+
+            'instruction_file'             => $instructionFilePath,
+            'instruction_file_name'        => $instructionFileName,
+            'instruction_file_uploaded_at' => $instructionUploadedAt,
+            'instruction_link'             => !$instructionFilePath ? ($validated['instruction_link'] ?? null) : null,
         ]);
 
         /*
@@ -470,15 +510,10 @@ class ProjectController extends Controller
                     if ($task) {
 
                         $task->update([
-
-                            'title' => $taskData['title']
-                                ?? 'Untitled Task',
-
-                            'description' => $taskData['description']
-                                ?? null,
-
-                            'due_date' => $taskData['due_date']
-                                ?? null,
+                            'title'       => $taskData['title'] ?? 'Untitled Task',
+                            'description' => $taskData['description'] ?? null,
+                            'due_date'    => $taskData['due_date'] ?? null,
+                            'max_points'  => $taskData['max_points'] ?? $task->max_points ?? 100,
                         ]);
                     }
 
@@ -490,19 +525,12 @@ class ProjectController extends Controller
                     |--------------------------------------------------------------------------
                     */
                     $project->tasks()->create([
-
-                        'title' => $taskData['title']
-                            ?? 'Untitled Task',
-
-                        'description' => $taskData['description']
-                            ?? null,
-
-                        'due_date' => $taskData['due_date']
-                            ?? null,
-
-                        'status' => 'pending',
-
-                        'score' => 0,
+                        'title'       => $taskData['title'] ?? 'Untitled Task',
+                        'description' => $taskData['description'] ?? null,
+                        'due_date'    => $taskData['due_date'] ?? null,
+                        'status'      => 'pending',
+                        'score'       => 0,
+                        'max_points'  => $taskData['max_points'] ?? 100,
                     ]);
                 }
             }

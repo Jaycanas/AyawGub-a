@@ -43,15 +43,10 @@ class TeacherDashboardController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | STUDENTS — only inside this teacher's groups
+        | STUDENTS — who entered this teacher's code
         |--------------------------------------------------------------------------
         */
-        $students = User::where('role', 'student')
-            ->whereHas('studentGroups', function ($q) use ($groupIds) {
-                $q->whereIn('groups.id', $groupIds);
-            })
-            ->distinct()
-            ->get();
+        $students = $teacher->myStudents()->get();
 
         /*
         |--------------------------------------------------------------------------

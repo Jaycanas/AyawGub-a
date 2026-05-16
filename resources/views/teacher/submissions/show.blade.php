@@ -90,9 +90,34 @@
             @csrf
             @method('PUT')
 
+            {{-- TASK SCORE --}}
+            @if($submission->task)
+            <div style="margin-bottom:1rem;padding:1rem;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;">
+                <div style="font-weight:700;color:#166534;margin-bottom:.75rem;">
+                    📋 Task: {{ $submission->task->title }}
+                </div>
+                <label style="display:block;font-weight:600;margin-bottom:6px;">
+                    Task Score
+                    <span style="font-weight:400;color:#6b7280;font-size:.85rem;">
+                        (max: {{ $submission->task->max_points ?? 100 }} pts)
+                    </span>
+                </label>
+                <input type="number"
+                       name="task_score"
+                       value="{{ old('task_score', $submission->task_score) }}"
+                       min="0"
+                       max="{{ $submission->task->max_points ?? 100 }}"
+                       style="width:100%;padding:.8rem;border:1px solid #d1d5db;border-radius:10px;margin-bottom:.5rem;">
+                <div style="font-size:.78rem;color:#6b7280;">
+                    Grades this specific task only — based on the max points set for this task.
+                </div>
+            </div>
+            @endif
+
+            {{-- OVERALL PROJECT SCORE --}}
             <div style="margin-bottom:1rem;">
                 <label style="display:block;font-weight:600;margin-bottom:6px;">
-                    Score
+                    Overall Project Score
                     <span style="font-weight:400;color:#6b7280;font-size:.85rem;">
                         (max: {{ $submission->project->max_score }})
                     </span>

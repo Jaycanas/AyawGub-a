@@ -209,7 +209,8 @@
     <div class="card">
 
         <form method="POST"
-              action="{{ route('teacher.projects.update', $project->id) }}">
+              action="{{ route('teacher.projects.update', $project->id) }}"
+              enctype="multipart/form-data">
 
             @csrf
             @method('PUT')
@@ -330,6 +331,64 @@
 
             </div>
 
+            {{-- INSTRUCTION FILE / LINK --}}
+            <div class="form-field">
+
+                <label>Instruction File <span style="color:#9ca3af;font-weight:400;">(optional)</span></label>
+
+                {{-- TAB SWITCHER --}}
+                <div style="display:flex;gap:0;margin-bottom:.75rem;border:1px solid #e5e7eb;border-radius:10px;overflow:hidden;width:fit-content;">
+                    <button type="button" id="tab-file-update"
+                            onclick="switchTab('update','file')"
+                            style="padding:.5rem 1.1rem;font-size:.82rem;font-weight:600;border:none;cursor:pointer;background:#4f46e5;color:white;">
+                        📎 Upload File
+                    </button>
+                    <button type="button" id="tab-link-update"
+                            onclick="switchTab('update','link')"
+                            style="padding:.5rem 1.1rem;font-size:.82rem;font-weight:600;border:none;cursor:pointer;background:white;color:#6b7280;">
+                        🔗 Paste Link
+                    </button>
+                </div>
+
+                {{-- CURRENT FILE/LINK --}}
+                @if($project->instruction_file || $project->instruction_link)
+                    <div style="padding:.75rem 1rem;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;margin-bottom:.75rem;font-size:.82rem;color:#166534;">
+                        ✅ Current:
+                        @if($project->instruction_file)
+                            <strong>{{ $project->instruction_file_name ?? basename($project->instruction_file) }}</strong>
+                        @elseif($project->instruction_link)
+                            <a href="{{ $project->instruction_link }}" target="_blank" style="color:#166534;">
+                                {{ $project->instruction_link }}
+                            </a>
+                        @endif
+                        — upload/paste a new one to replace it.
+                    </div>
+                @endif
+
+                {{-- FILE UPLOAD --}}
+                <div id="panel-file-update">
+                    <input type="file"
+                           name="instruction_file"
+                           style="padding:.5rem;border:1.5px dashed #d1d5db;border-radius:10px;width:100%;box-sizing:border-box;">
+                    <div style="font-size:.78rem;color:#9ca3af;margin-top:6px;">
+                        Upload PDF, DOCX, PPT, ZIP, Images. Maximum file size: 20MB
+                    </div>
+                </div>
+
+                {{-- LINK INPUT --}}
+                <div id="panel-link-update" style="display:none;">
+                    <input type="url"
+                           name="instruction_link"
+                           placeholder="https://drive.google.com/... or any URL"
+                           value="{{ old('instruction_link', $project->instruction_link ?? '') }}"
+                           style="width:100%;padding:.75rem 1rem;border:1.5px solid #e5e7eb;border-radius:10px;font-size:.9rem;box-sizing:border-box;">
+                    <div style="font-size:.78rem;color:#9ca3af;margin-top:6px;">
+                        Paste a Google Drive, Dropbox, OneDrive link, or any URL.
+                    </div>
+                </div>
+
+            </div>
+
             {{-- MAX SCORE --}}
             <div class="form-field">
 
@@ -400,11 +459,20 @@
                         <div class="form-field">
 
                             <label>Task Due Date</label>
-
                             <input type="datetime-local"
                                    name="tasks[{{ $index }}][due_date]"
                                    value="{{ old('tasks.'.$index.'.due_date', optional($task->due_date)->format('Y-m-d\TH:i')) }}">
+                        </div>
 
+                        <div class="task-field">
+                            <label>Max Points
+                                <span style="color:#9ca3af;font-weight:400;">(current: {{ $task->max_points ?? 100 }})</span>
+                            </label>
+                            <input type="number"
+                                   name="tasks[{{ $index }}][max_points]"
+                                   min="1" max="10000"
+                                   value="{{ old('tasks.'.$index.'.max_points', $task->max_points ?? 100) }}"
+                                   style="width:100%;">
                         </div>
 
                     </div>
@@ -438,10 +506,14 @@
                         <div class="form-field">
 
                             <label>Task Due Date</label>
+                            <input type="datetime-local" name="tasks[0][due_date]">
+                        </div>
 
-                            <input type="datetime-local"
-                                   name="tasks[0][due_date]">
-
+                        <div class="task-field">
+                            <label>Max Points</label>
+                            <input type="number" name="tasks[0][max_points]"
+                                   min="1" max="10000" placeholder="100" value="100"
+                                   style="width:100%;">
                         </div>
 
                     </div>
@@ -527,10 +599,14 @@ function addTask()
             <div class="form-field">
 
                 <label>Task Due Date</label>
+                <input type="datetime-local" name="tasks[${taskCount}][due_date]">
+            </div>
 
-                <input type="datetime-local"
-                       name="tasks[${taskCount}][due_date]">
-
+            <div class="task-field">
+                <label>Max Points <span style="color:#9ca3af;font-weight:400;">(default: 100)</span></label>
+                <input type="number" name="tasks[${taskCount}][max_points]"
+                       min="1" max="10000" placeholder="100" value="100"
+                       style="width:100%;">
             </div>
 
         </div>
@@ -547,4 +623,29 @@ function removeTask(button)
 }
 </script>
 
+
+<script>
+function switchTab(form, tab) {
+    var filePanel  = document.getElementById('panel-file-' + form);
+    var linkPanel  = document.getElementById('panel-link-' + form);
+    var fileBtn    = document.getElementById('tab-file-' + form);
+    var linkBtn    = document.getElementById('tab-link-' + form);
+
+    if (tab === 'file') {
+        filePanel.style.display = 'block';
+        linkPanel.style.display = 'none';
+        fileBtn.style.background = '#4f46e5';
+        fileBtn.style.color      = 'white';
+        linkBtn.style.background = 'white';
+        linkBtn.style.color      = '#6b7280';
+    } else {
+        filePanel.style.display = 'none';
+        linkPanel.style.display = 'block';
+        linkBtn.style.background = '#4f46e5';
+        linkBtn.style.color      = 'white';
+        fileBtn.style.background = 'white';
+        fileBtn.style.color      = '#6b7280';
+    }
+}
+</script>
 @endsection

@@ -82,7 +82,9 @@ class ProjectSubmissionController extends Controller
             abort(403);
         }
 
-        $submission->load(['project']);
+        $submission->load(['project', 'task']);
+
+        $maxTaskPoints = $submission->task ? ($submission->task->max_points ?? 100) : null;
 
         $validated = $request->validate([
 
@@ -93,6 +95,13 @@ class ProjectSubmissionController extends Controller
                 'max:' . $submission->project->max_score,
             ],
 
+            'task_score' => array_filter([
+                'nullable',
+                'numeric',
+                'min:0',
+                $maxTaskPoints ? 'max:' . $maxTaskPoints : null,
+            ]),
+
             'feedback' => 'nullable|string|max:5000',
         ]);
 
@@ -102,14 +111,11 @@ class ProjectSubmissionController extends Controller
         |--------------------------------------------------------------------------
         */
         $submission->update([
-
-            'status'    => 'graded',
-
-            'score'     => $validated['score'],
-
-            'feedback'  => $validated['feedback'] ?? null,
-
-            'graded_at' => now(),
+            'status'     => 'graded',
+            'score'      => $validated['score'],
+            'task_score' => isset($validated['task_score']) ? $validated['task_score'] : null,
+            'feedback'   => $validated['feedback'] ?? null,
+            'graded_at'  => now(),
         ]);
 
         /*

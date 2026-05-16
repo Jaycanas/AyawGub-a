@@ -20,6 +20,8 @@ class Task extends Model
         'due_date',
         'deadline',
         'status',
+        'max_points',
+        'score',
     ];
 
     protected $casts = [

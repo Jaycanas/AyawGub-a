@@ -30,7 +30,8 @@ class StudentDashboardController extends Controller
             return $project->pivot->assignment_status === 'assigned';
         })->count();
 
-        $groups = $student->studentGroups()->with('teacher')->get();
+        // Only show groups student actively joined via code
+        $groups = $student->joinedGroups()->with('teacher')->get();
 
         $recentSubmissions = $student->submissions()
                                     ->with('project')

@@ -27,7 +27,7 @@ class StudentProjectController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | GROUP ACCESS
+        | GROUP ACCESS — only if student joined via code (is_joined = 1)
         |--------------------------------------------------------------------------
         */
         $groupAccess = false;
@@ -37,6 +37,7 @@ class StudentProjectController extends Controller
             $groupAccess = DB::table('group_student')
                 ->where('group_id', $project->group_id)
                 ->where('student_id', $student->id)
+                ->where('is_joined', 1)
                 ->exists();
         }
 
@@ -59,8 +60,10 @@ class StudentProjectController extends Controller
         | GET GROUP IDS
         |--------------------------------------------------------------------------
         */
+        // Only groups student has actively joined via code
         $groupIds = DB::table('group_student')
             ->where('student_id', $student->id)
+            ->where('is_joined', 1)
             ->pluck('group_id');
 
         /*

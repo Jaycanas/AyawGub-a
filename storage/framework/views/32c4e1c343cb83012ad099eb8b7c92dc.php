@@ -103,6 +103,14 @@ th{
         </div>
         <div class="header-actions">
             <span class="role-pill">🎓 Teacher</span>
+            <span style="background:#eef2ff;border:1px solid #c7d2fe;padding:.4rem .9rem;
+                         border-radius:999px;font-size:.75rem;font-weight:700;
+                         letter-spacing:.15em;color:#4f46e5;font-family:monospace;
+                         cursor:pointer;" onclick="copyTeacherCode()" title="Click to copy">
+                🔑 <?php echo e(Auth::user()->teacher_code ?? 'N/A'); ?>
+
+            </span>
+            <a href="<?php echo e(route('teacher.students.index')); ?>" class="btn-outline">🧑‍🎓 My Students</a>
             <a href="<?php echo e(route('teacher.groups.create')); ?>" class="btn-outline">＋ New Group</a>
             <a href="<?php echo e(route('teacher.projects.create')); ?>" class="btn-primary">＋ New Project</a>
         </div>
@@ -246,6 +254,15 @@ th{
     </div>
 
 </div>
+
+<script>
+function copyTeacherCode() {
+    const code = '<?php echo e(Auth::user()->teacher_code ?? ""); ?>';
+    navigator.clipboard.writeText(code).then(() => {
+        alert('Teacher code ' + code + ' copied!');
+    });
+}
+</script>
 
 <?php $__env->stopSection(); ?>
 <?php echo $__env->make('layouts.app', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\wamp64\www\BROKEN_SYSTEM\resources\views/teacher/dashboard.blade.php ENDPATH**/ ?>
