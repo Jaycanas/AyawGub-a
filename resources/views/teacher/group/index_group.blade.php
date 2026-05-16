@@ -1,7 +1,9 @@
 @extends('layouts.app')
 
-
+@push('styles')
 <link rel="stylesheet" href="{{ asset('assets/css/pages/teacher-groups.css') }}">
+@endpush
+
 @section('title', 'My Groups')
 
 @section('content')

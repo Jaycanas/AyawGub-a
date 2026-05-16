@@ -1,7 +1,9 @@
 @extends('layouts.app')
 
-
+@push('styles')
 <link rel="stylesheet" href="{{ asset('assets/css/pages/teacher-graded.css') }}">
+@endpush
+
 @section('content')
 <div class="page-wrap">
 

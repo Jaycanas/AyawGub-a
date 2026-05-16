@@ -1,28 +1,25 @@
 @extends('layouts.app')
 
-
+@push('styles')
 <link rel="stylesheet" href="{{ asset('assets/css/pages/student-dashboard.css') }}">
+@endpush
+
 @section('content')
 <div class="student-dashboard">
 
     @php
-
         $gradedProjects = $assignedProjects->filter(function($project){
             return $project->pivot->assignment_status === 'graded';
         });
 
-        $recentSubmissions = $assignedProjects
-            ->sortByDesc('updated_at')
-            ->take(5);
-
+        // Use real recentSubmissions from controller (not reassigned)
         $highestScore = $gradedProjects->max(function($project){
-            return $project->pivot->score;
+            return $project->pivot->score ?? 0;
         });
 
         $lowestScore = $gradedProjects->min(function($project){
-            return $project->pivot->score;
+            return $project->pivot->score ?? 0;
         });
-
     @endphp
 
     <!-- HERO -->
@@ -468,33 +465,28 @@
 
                     <div class="recent-wrap">
 
-                        @foreach($recentSubmissions as $project)
+                        @foreach($recentSubmissions as $submission)
 
                             <div class="recent-item">
 
                                 <div class="recent-title">
-                                    {{ $project->title }}
+                                    {{ $submission->project->title ?? 'Project' }}
                                 </div>
 
                                 <div class="recent-meta">
-
-                                    {{ $project->teacher->name ?? 'Teacher' }}
+                                    {{ $submission->project->teacher->name ?? 'Teacher' }}
                                     •
-                                    {{ $project->updated_at->diffForHumans() }}
-
+                                    {{ $submission->created_at->diffForHumans() }}
                                 </div>
 
-                                @if($project->pivot->assignment_status === 'graded')
-
+                                @if($submission->status === 'graded' && $submission->score !== null)
                                     <div class="recent-grade">
-
-                                        ⭐
-                                        {{ $project->pivot->score }}
-                                        /
-                                        {{ $project->max_score }}
-
+                                        ⭐ {{ $submission->score }} / {{ $submission->project->max_score ?? '—' }}
                                     </div>
-
+                                @else
+                                    <div style="font-size:.75rem;color:#9ca3af;margin-top:4px;">
+                                        {{ ucfirst($submission->status) }}
+                                    </div>
                                 @endif
 
                             </div>

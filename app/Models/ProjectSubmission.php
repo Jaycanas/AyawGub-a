@@ -22,6 +22,8 @@ class ProjectSubmission extends Model
 
         'message',
 
+        'content',
+
         'status',
 
         'score',

@@ -51,6 +51,7 @@
     <script src="{{ asset('assets/js/config.js') }}"></script>
 
     @yield('styles')
+    @stack('styles')
   </head>
 
   <body>

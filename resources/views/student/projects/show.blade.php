@@ -1,7 +1,9 @@
 @extends('layouts.app')
 
-
+@push('styles')
 <link rel="stylesheet" href="{{ asset('assets/css/pages/student-project-show.css') }}">
+@endpush
+
 @section('content')
 <div class="page">
 
@@ -199,12 +201,24 @@
 
                                     <div class="meta-pill"
                                          style="background:#dcfce7;color:#166534;">
-
                                         ✅ Submitted:
                                         {{ $taskSubmission->submitted_at->format('M d, Y h:i A') }}
-
                                     </div>
 
+                                @endif
+
+                                @if($taskSubmission && $taskSubmission->task_score !== null)
+                                    <div class="meta-pill"
+                                         style="background:#dbeafe;color:#1d4ed8;font-weight:700;">
+                                        ⭐ Score: {{ $taskSubmission->task_score }} / {{ $task->max_points ?? 100 }}
+                                    </div>
+                                @endif
+
+                                @if($taskSubmission && $taskSubmission->feedback)
+                                    <div class="meta-pill"
+                                         style="background:#f0fdf4;color:#166534;">
+                                        💬 {{ $taskSubmission->feedback }}
+                                    </div>
                                 @endif
 
                             </div>

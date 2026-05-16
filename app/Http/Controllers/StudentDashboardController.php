@@ -34,7 +34,7 @@ class StudentDashboardController extends Controller
         $groups = $student->joinedGroups()->with('teacher')->get();
 
         $recentSubmissions = $student->submissions()
-                                    ->with('project')
+                                    ->with(['project', 'project.teacher'])
                                     ->orderBy('created_at', 'desc')
                                     ->take(5)
                                     ->get();

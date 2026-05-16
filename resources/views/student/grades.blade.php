@@ -1,7 +1,9 @@
 @extends('layouts.app')
 
-
+@push('styles')
 <link rel="stylesheet" href="{{ asset('assets/css/pages/student-grades.css') }}">
+@endpush
+
 @section('title', 'My Grades')
 
 @section('content')
@@ -98,7 +100,7 @@
                         <td>
                             <div class="project-name">{{ $project->title }}</div>
                             <div class="teacher-name">
-                                Due {{ \Carbon\Carbon::parse($project->due_date)->format('M d, Y') }}
+                                Due {{ $project->due_date ? \Carbon\Carbon::parse($project->due_date)->format('M d, Y') : '—' }}
                             </div>
                         </td>
 

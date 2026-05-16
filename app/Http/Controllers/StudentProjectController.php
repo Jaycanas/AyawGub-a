@@ -110,6 +110,15 @@ class StudentProjectController extends Controller
             ->latest()
             ->get();
 
+        // Status filter
+        $statusFilter = request('status');
+        if ($statusFilter) {
+            $assignedProjects = $assignedProjects->filter(function ($p) use ($statusFilter) {
+                $s = $p->pivot->assignment_status ?? 'assigned';
+                return $s === $statusFilter;
+            })->values();
+        }
+
         return view(
             'student.projects.index',
             compact('assignedProjects')
